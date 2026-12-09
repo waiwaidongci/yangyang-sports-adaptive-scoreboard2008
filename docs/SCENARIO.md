@@ -18,3 +18,17 @@
 | 12 | `bind-display-controller` | HTTP 409 |
 | 13 | `read-decision-receipt` | 业务成功 |
 | 14 | `sample-outcomes` | 业务成功 |
+
+## 赛后覆盖复盘
+
+| 步骤 | 动作 | 核对字段或状态 |
+| --- | --- | --- |
+| C1 | `record-zone-transition`（复盘前） | `recorded_session` 为当前场、`late=false` |
+| C2 | `submit-coverage-review` | `selected_font`、`covered_people`、`uncovered_zones` |
+| C3 | 重复 `submit-coverage-review`（相同输入） | `replayed=true`，复盘仍只有一条 |
+| C4 | `record-zone-transition`（复盘后晚到，带 `next_session`） | `late=true`，只进下一场 |
+| C5 | `query-zone-demand` | 晚到记录只出现在下一场，`total_people` 正确 |
+| C6 | `read-coverage-backlog` | 下场的 `carried` 含被放弃字号的分区缺口 |
+
+覆盖人数同时受分区容量和屏幕容量限制，合计不会超过选定字号的屏幕容量；停用设备
+（`enabled=false`）返回 409 且不写入任何复盘数据。

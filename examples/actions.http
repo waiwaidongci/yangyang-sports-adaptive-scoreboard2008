@@ -151,3 +151,73 @@ Content-Type: application/json
   "max_lag_ms": 250,
   "cue": "last-lap"
 }
+
+###
+
+# 8. Coverage review: one screen shared by five viewing zones.
+#    Expected HTTP 200; selected_font, covered_people, uncovered_zones are returned.
+POST {{base}}/v1/actions/submit-coverage-review
+Content-Type: application/json
+Idempotency-Key: coverage-cup-final
+
+{
+  "session": "cup-final",
+  "screen": "main-stand-screen",
+  "small_capacity": 120,
+  "large_capacity": 80,
+  "next_session": "cup-final-2",
+  "zones": [
+    {"zone": "north-near", "demand": 60, "small_capacity": 60, "large_capacity": 40},
+    {"zone": "south-near", "demand": 50, "small_capacity": 50, "large_capacity": 30},
+    {"zone": "east-stand", "demand": 30, "small_capacity": 30, "large_capacity": 20},
+    {"zone": "west-stand", "demand": 30, "small_capacity": 30, "large_capacity": 20},
+    {"zone": "remote-wheelchair", "demand": 20, "small_capacity": 0, "large_capacity": 20, "wheelchair": true}
+  ]
+}
+
+###
+
+# 9. A disabled device is not counted; expected HTTP 409 screen_disabled.
+POST {{base}}/v1/actions/submit-coverage-review
+Content-Type: application/json
+
+{
+  "session": "cup-final-offline",
+  "screen": "backup-screen",
+  "enabled": false,
+  "small_capacity": 100,
+  "large_capacity": 60,
+  "zones": [
+    {"zone": "north-near", "demand": 60, "small_capacity": 60, "large_capacity": 40},
+    {"zone": "remote-wheelchair", "demand": 20, "small_capacity": 0, "large_capacity": 20, "wheelchair": true}
+  ]
+}
+
+###
+
+# 10. Late transition after the review only enters the next session.
+POST {{base}}/v1/actions/record-zone-transition
+Content-Type: application/json
+Idempotency-Key: transition-late-1
+
+{
+  "event": "late-arrival-1",
+  "session": "cup-final",
+  "zone": "west-stand",
+  "people": 7,
+  "observed_at": 200,
+  "received_at": 210,
+  "next_session": "cup-final-2"
+}
+
+###
+
+# 11. Bounded keyset demand query for the next session.
+POST {{base}}/v1/actions/query-zone-demand
+Content-Type: application/json
+
+{
+  "session": "cup-final-2",
+  "limit": 100
+}
+
